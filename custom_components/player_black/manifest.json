@@ -1,9 +1,0 @@
-{
-  "domain": "player_black",
-  "name": "Player Black",
-  "version": "0.1.0",
-  "dependencies": ["frontend", "http", "websocket_api"],
-  "codeowners": [],
-  "iot_class": "local_push",
-  "integration_type": "service"
-}

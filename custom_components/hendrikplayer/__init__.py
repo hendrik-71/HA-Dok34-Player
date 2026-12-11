@@ -1,21 +1,25 @@
-"""Player Black shared dashboard settings."""
+"""HendrikPlayer shared dashboard settings."""
 
 import asyncio
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import voluptuous as vol
+import probatio
 
 from homeassistant.components import frontend, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
 
-DOMAIN = "player_black"
-EVENT = "player_black_updated"
+DOMAIN = "hendrikplayer"
+CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
+ASSET_URL = "/hendrikplayer/hendrikplayer.js"
+ASSET_VERSION = "0.2.0"
+EVENT = "hendrikplayer_updated"
 COLOR = re.compile(r"#[a-fA-F0-9]{6}\Z")
-GRADIENT = ("start", "middle", "end", "glowLeft", "glowRight", "text", "controls", "stations", "volume")
+GRADIENT = ("start", "middle", "end", "glowLeft", "glowRight", "text", "controls", "stations", "volume", "textOutline")
 EFFECTS = ("lines", "lp", "glow", "border")
 ROTATING = set(GRADIENT) | {"lines", "lp"}
 
@@ -57,7 +61,7 @@ def style_from(part, patch):
         raise ValueError("Onbekend stijlonderdeel.")
     ranges = {"brightness": ((-100, 100) if part in GRADIENT or part in {"glow", "border"} else (0, 100))}
     if part in GRADIENT:
-        ranges["opacity"] = (0, 100)
+        ranges.update(opacity=(0, 100), **({"volumeOpacity": (0, 100)} if part == "controls" else {}))
     if part in {"lines", "lp"}:
         ranges.update(opacity=(0, 100), width=(0.5, 6))
     if part == "border":
@@ -73,18 +77,46 @@ def style_from(part, patch):
             continue
         if key in ranges and type(value) in (float, int) and ranges[key][0] <= value <= ranges[key][1]:
             continue
-        raise ValueError("Ongeldige stijlwaarde.")
+        raise ValueError(f"Ongeldige stijlwaarde voor {part}.{key} ({str(value)[:48]}).")
     return patch
 
 
 async def async_setup(hass, config):
+    """Keep the original YAML activation path working."""
+    if DOMAIN in config:
+        await _async_ensure_runtime(hass)
+    return True
+
+
+async def async_setup_entry(hass, entry):
+    """Activate the shared runtime from the Home Assistant UI."""
+    await _async_ensure_runtime(hass)
+    return True
+
+
+async def _async_ensure_runtime(hass):
+    """Register global HTTP and WebSocket routes at most once per restart."""
+    state = hass.data.setdefault(DOMAIN, {"lock": asyncio.Lock(), "ready": False})
+    async with state["lock"]:
+        if not state["ready"]:
+            await _async_initialize(hass)
+            state["ready"] = True
+
+
+async def _async_initialize(hass):
     """Load persistent data and register the card and WebSocket API."""
     store = Store(hass, 1, DOMAIN)
-    data = await store.async_load() or {"stations": [], "station_revision": 0, "styles": {}}
+    data = await store.async_load()
+    if data is None:
+        data = await Store(hass, 1, "player_black").async_load()
+        if data is not None:
+            await store.async_save(data)
+    if data is None:
+        data = {"stations": [], "station_revision": 0, "styles": {}}
     lock = asyncio.Lock()
-    asset = Path(__file__).with_name("player-black.js")
-    await hass.http.async_register_static_paths([StaticPathConfig("/player-black/player-black.js", str(asset), False)])
-    frontend.add_extra_js_url(hass, "/player-black/player-black.js?v=0.1.0")
+    asset = Path(__file__).with_name("hendrikplayer.js")
+    await hass.http.async_register_static_paths([StaticPathConfig(ASSET_URL, str(asset), False)])
+    frontend.add_extra_js_url(hass, f"{ASSET_URL}?v={ASSET_VERSION}")
 
     async def commit(next_data):
         nonlocal data
@@ -92,12 +124,12 @@ async def async_setup(hass, config):
         data = next_data
         hass.bus.async_fire(EVENT)
 
-    @websocket_api.websocket_command({vol.Required("type"): "player_black/get"})
+    @websocket_api.websocket_command({"type": "hendrikplayer/get"})
     @websocket_api.async_response
     async def get_state(hass, connection, msg):
         connection.send_result(msg["id"], data)
 
-    @websocket_api.websocket_command({vol.Required("type"): "player_black/subscribe"})
+    @websocket_api.websocket_command({"type": "hendrikplayer/subscribe"})
     @websocket_api.async_response
     async def subscribe(hass, connection, msg):
         @callback
@@ -110,9 +142,9 @@ async def async_setup(hass, config):
 
     @websocket_api.require_admin
     @websocket_api.websocket_command({
-        vol.Required("type"): "player_black/stations",
-        vol.Required("stations"): list,
-        vol.Required("revision"): int,
+        "type": "hendrikplayer/stations",
+        probatio.Required("stations"): list,
+        probatio.Required("revision"): int,
     })
     @websocket_api.async_response
     async def save_stations(hass, connection, msg):
@@ -129,9 +161,9 @@ async def async_setup(hass, config):
 
     @websocket_api.require_admin
     @websocket_api.websocket_command({
-        vol.Required("type"): "player_black/style",
-        vol.Required("part"): str,
-        vol.Required("patch"): dict,
+        "type": "hendrikplayer/style",
+        probatio.Required("part"): str,
+        probatio.Required("patch"): dict,
     })
     @websocket_api.async_response
     async def save_style(hass, connection, msg):
@@ -148,4 +180,3 @@ async def async_setup(hass, config):
 
     for command in (get_state, subscribe, save_stations, save_style):
         websocket_api.async_register_command(hass, command)
-    return True

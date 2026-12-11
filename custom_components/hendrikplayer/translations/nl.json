@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HendrikPlayer instellen",
+        "description": "Activeer de speler met gedeelde zenderlijst. Ververs daarna je browser, voeg de kaart HendrikPlayer toe aan een dashboard en kies een mediaspeler. Voeg je eerste zender toe onder Radiozender beheren."
+      }
+    },
+    "abort": {
+      "already_configured": "HendrikPlayer is al ingesteld."
+    }
+  }
+}

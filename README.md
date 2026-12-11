@@ -1,64 +1,25 @@
-# Player Black 0.1.0 · testversie
+# HendrikPlayer 0.2.0
 
-## Installeren
+Een platenspelerkaart voor Home Assistant met een gedeelde radiozenderlijst, een visuele kaarteditor en ingebouwde stijl- en zenderpopups. De kaart gebruikt een bestaande `media_player`; er is geen los script per zender nodig.
 
-Plaats het ZIP-bestand in de configuratiemap van je testinstallatie. Gebruik
-een terminal met Python 3 die toegang heeft tot diezelfde configuratiemap.
-Pak het ZIP-bestand niet uit.
+## Installeren via Marketplace
 
-```sh
-python3 /config/player-black-0.1.0-test.zip
-```
+Gebruik Home Assistant 2026.11.0 of nieuwer. Deze stappen gelden zodra dit pakket in een openbare GitHub-repository staat:
 
-Het commando installeert de integratie en registreert haar in
-`configuration.yaml`. Wanneer de Home Assistant CLI in dezelfde terminal
-beschikbaar is, controleert het commando de configuratie en herstart het
-Home Assistant. Anders herstart je Home Assistant zelf. Gebruik bij een
-andere configuratiemap `--config /pad/naar/config`. Met `--no-restart` kun
-je de herstart uitstellen. De eerste wijziging van `configuration.yaml`
-maakt een reservekopie in dezelfde map.
+1. Ga naar **Instellingen → Marketplace → Toevoegen via link**. Koppel GitHub als Home Assistant daarom vraagt en voeg de repository-URL toe als **Integratie**.
+2. Installeer **HendrikPlayer**. Als het instelscherm niet automatisch verschijnt, ga naar **Instellingen → Apparaten en diensten → Integratie toevoegen** en kies **HendrikPlayer**.
+3. Bevestig het instelscherm en ververs je browser. Voeg **HendrikPlayer** toe aan een dashboard en kies de mediaspeler in de visuele editor. Voeg geen los JavaScript als dashboardbron toe.
 
-Ververs de browser na de herstart. Voeg in een dashboard een kaart toe,
-zoek **Player Black** en selecteer de gewenste mediaspeler. De integratie
-schrijft zelf geen dashboard of voorbeeldzenders naar je installatie.
+Installeren op een aparte testinstantie vóór publicatie: pak de ZIP uit en kopieer alleen `custom_components/hendrikplayer` naar de configuratiemap van die instantie. Herstart die instantie en volg stap 2 en 3. Bij een installatie die al via `hendrikplayer:` in YAML werkt, blijft YAML ondersteund. Wil je volledig overstappen op de UI, maak dan een reservekopie, voeg de integratie via stap 2 toe, verwijder daarna alleen de oude `hendrikplayer:`-regel en herstart Home Assistant.
 
-## Radiozender beheren
+## Eerste zender en popup
 
-Open de visuele editor van de kaart en klap **Radiozender beheren** open.
-Voeg een naam en stream-URL toe en vul desgewenst een logo-URL in. Open
-een zenderregel om deze te wijzigen, of sleep de regels om de volgorde
-aan te passen. Bevestig wijzigingen met **Zenderlijst opslaan**. De
-standaardknop van de Home Assistant-kaarteditor bewaart de mediaspeler.
+Klap als Home Assistant-beheerder **Radiozender beheren** open in de kaarteditor of in de zenderpopup. Voeg een naam en stream-URL toe, optioneel een logo, en druk daarna op **Zenderlijst opslaan**. Een nieuwe installatie begint met een lege lijst. Kies een stream die jouw mediaspeler ondersteunt. De kaart **Radiozender beheren** is ook beschikbaar als aparte dashboardkaart.
 
-Het beheer is ook bereikbaar vanuit de popup **Zenders**. In die popup
-slaat het verslepen van een pictogram de centrale volgorde meteen op.
-Met Alt en de pijltjestoetsen kun je de volgorde ook wijzigen. Gebruik
-een streamformaat dat de gekozen mediaspeler ondersteunt.
-Wil je een eigen radiotab zoals `/dashboard-styling/radio`, voeg daar de
-optionele kaart **Radiozender beheren** toe. Die gebruikt dezelfde lijst.
+De toonarm opent de stijleditor. Op desktop kun je de stijlpopup aan de kop verslepen. Op een klein scherm scrolt de popup als de inhoud niet past. Spotify-hoesweergave is afhankelijk van de metadata van jouw mediaspeler.
 
-## Stijl en delen
+## Bestaande installaties en test
 
-Open de bewerkpopup met de toonarm. **bg** bevat Kleurverloop, Lines en LP.
-**img** bevat Gloed en Rand. Kleur, regelaars en Rotate worden centraal
-opgeslagen en doorgestuurd naar andere Player Black-kaarten. De tien
-kleursnelkeuzes gelden per browser. Rotatie loopt tijdens afspelen.
-Spotify-hoesweergave vereist dat de mediaspeler Spotify en hoesmetadata
-rapporteert.
+De integratie gebruikt bestaande HendrikPlayer-opslag en neemt eerder opgeslagen Player Black-gegevens over als er nog geen HendrikPlayer-opslag is. Laat de oude Player Black-integratie en eventuele handmatige JavaScript-resource niet tegelijk actief. Test een overstap op een kopie en bewaar een back-up van je configuratie.
 
-Een beheerder kan de gedeelde lijst en stijl wijzigen. Andere gebruikers
-kunnen luisteren voor zover hun Home Assistant-account de gekozen
-mediaspeler mag bedienen.
-
-## Testvolgorde
-
-1. Voeg de kaart toe en kies een mediaspeler in de visuele editor.
-2. Voeg twee zenders toe en open de kaart in twee browsers.
-3. Versleep de zenders in één popup en controleer de andere browser.
-4. Wijzig Rotate bij Lines, LP en één kleurverlooponderdeel.
-5. Controleer afspelen en pauzeren op de gekozen mediaspeler.
-
-Dit is een zelfstandige eerste testversie voor recente Home Assistant
-OS-, Supervised- en Container-installaties met de standaardfrontend.
-Er zijn geen losse kaartafhankelijkheden. Een echte installatie- en
-spelertest op een schone Home Assistant is onderdeel van de testfase.
+Controleer op een schone instantie: integratie toevoegen zonder YAML, kaart toevoegen met een willekeurige mediaspeler, vanuit een lege lijst een zender opslaan, herordenen en afspelen. Controleer het volume en beide popups ook in de Companion-app. Bij verwijderen of uitschakelen: herstart Home Assistant om de globale kaart- en WebSocket-registraties te verwijderen.

@@ -1,0 +1,19 @@
+{
+  "domain": "hendrikplayer",
+  "name": "HendrikPlayer",
+  "codeowners": [
+    "@hendrik-71"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/hendrik-71/HA-Dok34-Player#readme",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/hendrik-71/HA-Dok34-Player/issues",
+  "single_config_entry": true,
+  "version": "0.2.0"
+}

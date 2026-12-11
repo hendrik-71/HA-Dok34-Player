@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up HendrikPlayer",
+        "description": "Enable the shared player and station list. Refresh the browser, then add the HendrikPlayer card to a dashboard and select a media player. Add your first station under Manage radio stations."
+      }
+    },
+    "abort": {
+      "already_configured": "HendrikPlayer is already set up."
+    }
+  }
+}
